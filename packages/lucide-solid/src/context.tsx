@@ -1,4 +1,4 @@
-import { createContext, splitProps, type JSXElement } from 'solid-js';
+import { createContext, type JSXElement } from 'solid-js';
 
 export const LucideContext = createContext<{
   size?: number;
@@ -24,13 +24,22 @@ interface LucideProviderProps {
 }
 
 export function LucideProvider(props: LucideProviderProps) {
-  const [value, rest] = splitProps(props, [
-    'size',
-    'color',
-    'strokeWidth',
-    'absoluteStrokeWidth',
-    'class',
-  ]);
+  const {
+    size,
+    color,
+    strokeWidth,
+    absoluteStrokeWidth,
+    class: className,
+    ...rest
+  } = props;
 
-  return <LucideContext.Provider value={value}>{rest.children}</LucideContext.Provider>;
+  const value = {
+    size,
+    color,
+    strokeWidth,
+    absoluteStrokeWidth,
+    class: className,
+  };
+
+  return <LucideContext value={value}>{rest.children}</LucideContext>;
 }

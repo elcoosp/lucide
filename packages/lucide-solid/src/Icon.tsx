@@ -1,5 +1,5 @@
-import { For, splitProps, useContext } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { For, useContext } from 'solid-js';
+import { Dynamic } from '@solidjs/web';
 import defaultAttributes from './defaultAttributes';
 import { IconNode, LucideProps } from './types';
 import { LucideContext } from './context';
@@ -11,36 +11,37 @@ interface IconProps {
 }
 
 const Icon = (props: LucideProps & IconProps) => {
-  const [localProps, rest] = splitProps(props, [
-    'color',
-    'size',
-    'strokeWidth',
-    'children',
-    'class',
-    'name',
-    'iconNode',
-    'absoluteStrokeWidth',
-  ]);
+  const {
+    color,
+    size,
+    strokeWidth,
+    children,
+    class: className,
+    name,
+    iconNode,
+    absoluteStrokeWidth,
+    ...rest
+  } = props;
 
   const globalProps = useContext(LucideContext);
 
   return (
     <svg
       {...defaultAttributes}
-      width={localProps.size ?? globalProps.size ?? defaultAttributes.width}
-      height={localProps.size ?? globalProps.size ?? defaultAttributes.height}
-      stroke={localProps.color ?? globalProps.color ?? defaultAttributes.stroke}
+      width={size ?? globalProps.size ?? defaultAttributes.width}
+      height={size ?? globalProps.size ?? defaultAttributes.height}
+      stroke={color ?? globalProps.color ?? defaultAttributes.stroke}
       stroke-width={
-        (localProps.absoluteStrokeWidth ?? globalProps.absoluteStrokeWidth) === true
+        (absoluteStrokeWidth ?? globalProps.absoluteStrokeWidth) === true
           ? (Number(
-              localProps.strokeWidth ??
+              strokeWidth ??
                 globalProps.strokeWidth ??
                 defaultAttributes['stroke-width'],
             ) *
               24) /
-            Number(localProps.size ?? globalProps.size)
+            Number(size ?? globalProps.size)
           : Number(
-              localProps.strokeWidth ??
+              strokeWidth ??
                 globalProps.strokeWidth ??
                 defaultAttributes['stroke-width'],
             )
@@ -49,18 +50,18 @@ const Icon = (props: LucideProps & IconProps) => {
         'lucide',
         'lucide-icon',
         globalProps.class,
-        ...(localProps.name != null
+        ...(name != null
           ? [
-              `lucide-${toKebabCase(toPascalCase(localProps.name))}`,
-              `lucide-${toKebabCase(localProps.name)}`,
+              `lucide-${toKebabCase(toPascalCase(name))}`,
+              `lucide-${toKebabCase(name)}`,
             ]
           : []),
-        localProps.class,
+        className,
       )}
-      aria-hidden={!localProps.children && !hasA11yProp(rest) ? 'true' : undefined}
+      aria-hidden={!children && !hasA11yProp(rest) ? 'true' : undefined}
       {...rest}
     >
-      <For each={localProps.iconNode}>
+      <For each={iconNode}>
         {([elementName, attrs]) => {
           return (
             <Dynamic
