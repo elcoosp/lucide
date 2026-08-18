@@ -1,5 +1,5 @@
 import { For, useContext } from 'solid-js';
-import { Dynamic } from '@solidjs/web';
+import { Dynamic, mergeProps } from '@solidjs/web';
 import defaultAttributes from './defaultAttributes';
 import { IconNode, LucideProps } from './types';
 import { LucideContext } from './context';
@@ -11,57 +11,53 @@ interface IconProps {
 }
 
 const Icon = (props: LucideProps & IconProps) => {
-  const {
-    color,
-    size,
-    strokeWidth,
-    children,
-    class: className,
-    name,
-    iconNode,
-    absoluteStrokeWidth,
-    ...rest
-  } = props;
-
   const globalProps = useContext(LucideContext);
 
-  return (
-    <svg
-      {...defaultAttributes}
-      width={size ?? globalProps.size ?? defaultAttributes.width}
-      height={size ?? globalProps.size ?? defaultAttributes.height}
-      stroke={color ?? globalProps.color ?? defaultAttributes.stroke}
-      stroke-width={
-        (absoluteStrokeWidth ?? globalProps.absoluteStrokeWidth) === true
-          ? (Number(
-              strokeWidth ??
-                globalProps.strokeWidth ??
-                defaultAttributes['stroke-width'],
-            ) *
-              24) /
-            Number(size ?? globalProps.size)
-          : Number(
-              strokeWidth ??
-                globalProps.strokeWidth ??
-                defaultAttributes['stroke-width'],
-            )
-      }
-      class={mergeClasses(
+  // Solid 2.0 rc.0: reading props must happen inside a tracking scope (JSX or
+  // mergeProps), not via a top-level destructure — otherwise the strict mode
+  // flags STRICT_READ_UNTRACKED. mergeProps reads the known keys reactively and
+  // overrides them; the remaining keys become `rest`. We null out children /
+  // iconNode so they don't leak onto the <svg> element.
+  const merged = mergeProps(props, {
+    get width() {
+      return props.size ?? globalProps.size ?? defaultAttributes.width;
+    },
+    get height() {
+      return props.size ?? globalProps.size ?? defaultAttributes.height;
+    },
+    get stroke() {
+      return props.color ?? globalProps.color ?? defaultAttributes.stroke;
+    },
+    get class() {
+      return mergeClasses(
         'lucide',
         'lucide-icon',
         globalProps.class,
-        ...(name != null
+        ...(props.name != null
           ? [
-              `lucide-${toKebabCase(toPascalCase(name))}`,
-              `lucide-${toKebabCase(name)}`,
+              `lucide-${toKebabCase(toPascalCase(props.name))}`,
+              `lucide-${toKebabCase(props.name)}`,
             ]
           : []),
-        className,
-      )}
-      aria-hidden={!children && !hasA11yProp(rest) ? 'true' : undefined}
-      {...rest}
-    >
-      <For each={iconNode}>
+        props.class,
+      );
+    },
+    get 'stroke-width'() {
+      return (props.absoluteStrokeWidth ?? globalProps.absoluteStrokeWidth) === true
+        ? (Number(props.strokeWidth ?? globalProps.strokeWidth ?? defaultAttributes['stroke-width']) * 24) /
+            Number(props.size ?? globalProps.size)
+        : Number(props.strokeWidth ?? globalProps.strokeWidth ?? defaultAttributes['stroke-width']);
+    },
+    get 'aria-hidden'() {
+      return !props.children && !hasA11yProp(props) ? 'true' : undefined;
+    },
+    children: undefined,
+    iconNode: undefined,
+  });
+
+  return (
+    <svg {...defaultAttributes} {...merged}>
+      <For each={props.iconNode}>
         {([elementName, attrs]) => {
           return (
             <Dynamic
